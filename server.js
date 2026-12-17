@@ -56,9 +56,14 @@ app.post('/api/login', async(req, res) => {
 
 // next - функция, которая передает управление следующему middleware
 function checkToken(req, res, next){
-    const token = req.headers.authorization;
+    const authHeader = req.headers.authorization;
+    if(!authHeader){
+        return res.json({message: 'Стой! Кто идёт?'});
+    }
+
+    const token = authHeader.split(" ")[1];
     if(!token){
-        res.json({message: 'Стой! Кто идёт?'});
+        return res.json({message: 'Стой! Кто идёт?'});
     }
 
     try{
@@ -66,7 +71,7 @@ function checkToken(req, res, next){
         req.user = decoded;
         next();
     }catch{
-        res.json('Пропуск поддельный! Ты не пройдёшь!');
+        return res.json('Пропуск поддельный! Ты не пройдёшь!');
     }
 }
 
